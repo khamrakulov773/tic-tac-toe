@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Крестики-нолики</title>
+
+    <link rel="shortcut icon" href="/image/game1.png" type="image/x-icon">
+    <link rel="stylesheet" href="styles.css" />
+
+  </head>
+  <body>
+    <div class="app">
+      
+      <header class="header">
+        <h1>Крестики-нолики</h1>
+        <div class="header-actions">
+          <p id="status" aria-live="polite">Ход: X</p>
+          <button id="themeToggle" class="theme-toggle" aria-label="Переключить тему" title="Тема">
+            <span class="icon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="board" role="grid" aria-label="Игровое поле 3×3">
+          <!-- 9 клеток -->
+          <button class="cell" data-index="0" aria-label="Клетка 1" role="gridcell"></button>
+          <button class="cell" data-index="1" aria-label="Клетка 2" role="gridcell"></button>
+          <button class="cell" data-index="2" aria-label="Клетка 3" role="gridcell"></button>
+          <button class="cell" data-index="3" aria-label="Клетка 4" role="gridcell"></button>
+          <button class="cell" data-index="4" aria-label="Клетка 5" role="gridcell"></button>
+          <button class="cell" data-index="5" aria-label="Клетка 6" role="gridcell"></button>
+          <button class="cell" data-index="6" aria-label="Клетка 7" role="gridcell"></button>
+          <button class="cell" data-index="7" aria-label="Клетка 8" role="gridcell"></button>
+          <button class="cell" data-index="8" aria-label="Клетка 9" role="gridcell"></button>
+        </section>
+
+        <section class="controls">
+          <button id="reset">Сбросить игру</button>
+        </section>
+
+        <section class="score">
+          <div>
+            <strong>X побед:</strong> <span id="scoreX">0</span>
+          </div>
+          <div>
+            <strong>O побед:</strong> <span id="scoreO">0</span>
+          </div>
+          <div>
+            <strong>Ничьих:</strong> <span id="scoreD">0</span>
+          </div>
+        </section>
+      </main>
+
+      <!-- Оверлей победителя -->
+      <div id="winnerOverlay" class="overlay" role="dialog" aria-modal="true" aria-live="assertive" hidden>
+        <div class="overlay-content">
+          <div id="winnerLetter" class="winner-letter">X</div>
+          <div class="overlay-actions">
+            <button id="overlayMenuBtn" class="btn" aria-label="Меню">
+              <span class="btn-icon" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <circle cx="5" cy="12" r="2" />
+                  <circle cx="12" cy="12" r="2" />
+                  <circle cx="19" cy="12" r="2" />
+                </svg>
+              </span> 
+              <span class="btn-text">Меню</span>
+            </button>
+            <button id="overlayContinue" class="btn" aria-label="Продолжить игру">
+              <span class="btn-icon" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <polygon points="8,5 19,12 8,19" />
+                </svg>
+              </span>
+              <span class="btn-text">Продолжить</span>
+            </button>
+            <button id="overlayReset" class="btn danger" aria-label="Сбросить игру">
+              <span class="btn-icon" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <path d="M12 4a8 8 0 1 1-7.8 9.5h2A6 6 0 1 0 12 6v3l4-4-4-4v3z" />
+                </svg>
+              </span>
+              <span class="btn-text">Сбросить</span>
+            </button>
+          </div>
+          <div id="overlayMenu" class="overlay-menu" hidden>
+            <button id="menuContinue" class="btn" aria-label="Продолжить игру">
+              <span class="btn-icon" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <polygon points="8,5 19,12 8,19" />
+                </svg>
+              </span>
+              <span class="btn-text">Продолжить</span>
+            </button>
+            <button id="menuReset" class="btn danger" aria-label="Сбросить игру">
+              <span class="btn-icon" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <path d="M12 4a8 8 0 1 1-7.8 9.5h2A6 6 0 1 0 12 6v3l4-4-4-4v3z" />
+                </svg>
+              </span>
+              <span class="btn-text">Сбросить</span>
+            </button>
+            <button id="menuTheme" class="btn" aria-label="Переключить тему">
+              <span class="btn-icon" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <path d="M12 3a9 9 0 1 0 9 11A9 9 0 0 1 12 3z" />
+                </svg>
+              </span>
+              <span class="btn-text">Тема</span>
+              <span class="theme-icon sun" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <circle cx="12" cy="12" r="5" />
+                </svg>
+              </span>
+              <span class="theme-icon moon" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <path d="M12 3a9 9 0 1 0 9 11A9 9 0 0 1 12 3z" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <small class="brand" aria-label="JUST1N773">JUST1N773</small>
+      </footer>
+    </div>
+
+    <div id="menuView" class="menu-view" hidden>
+      <section class="overlay-content" aria-label="Меню">
+        <div class="menu-actions">
+          <button id="menuBack" class="btn column" aria-label="Продолжить">
+            <span class="btn-icon" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <polygon points="8,5 19,12 8,19" />
+              </svg>
+            </span>
+            <span class="btn-text">Продолжить</span>
+          </button>
+          <button id="menuNewGame" class="btn column" aria-label="Новая игра">
+            <span class="btn-icon" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <path d="M12 2v4m0 12v4M22 12h-4M6 12H2m13.657-6.343l2.828 2.828M7.515 16.485l-2.828 2.828M16.485 16.485l2.828 2.828M7.515 7.515L4.687 4.687" />
+              </svg>
+            </span>
+            <span class="btn-text">Новая игра</span>
+          </button>
+          <button id="menuViewTheme" class="btn column" aria-label="Тема">
+            <span class="btn-icon" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <path d="M12 3a9 9 0 1 0 9 11A9 9 0 0 1 12 3z" />
+              </svg>
+            </span>
+            <span class="btn-text">Тема</span>
+            <span class="theme-icon sun" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" />
+              </svg>
+            </span>
+            <span class="theme-icon moon" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <path d="M12 3a9 9 0 1 0 9 11A9 9 0 0 1 12 3z" />
+              </svg>
+            </span>
+          </button>
+          <button id="menuExit" class="btn danger column" aria-label="Выход">
+            <span class="btn-icon" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M17 16l4-4-4-4M7 12h14" />
+              </svg>
+            </span>
+            <span class="btn-text">Выход</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div id="byeView" class="menu-view" hidden>
+      <section class="overlay-content" aria-label="Выход">
+        <div class="menu-actions">
+          <p>Можно закрыть вкладку браузера.</p>
+          <button id="byeClose" class="btn column" aria-label="Закрыть вкладку">
+            <span class="btn-icon" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </span>
+            <span class="btn-text">Закрыть</span>
+          </button>
+          <button id="byeBack" class="btn column" aria-label="Вернуться в игру">
+            <span class="btn-icon" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <polygon points="8,5 19,12 8,19" />
+              </svg>
+            </span>
+            <span class="btn-text">Вернуться</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+  </html>
