@@ -132,7 +132,44 @@ html[data-theme="light"] .turn-timer, html[data-theme="light"] .move-count {
 .controls {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
   margin: 12px 0 8px;
+  align-items: stretch;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #141a28;
+  min-width: 140px;
+}
+
+html[data-theme="light"] .control-group {
+  background: #f2f5fa;
+}
+
+.control-group label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+
+.controls select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--cell-bg);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.controls select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 button#reset {
@@ -146,6 +183,14 @@ button#reset {
 }
 
 button#reset:hover { background: #2c3851; }
+.btn.compact {
+  padding: 6px 10px;
+  font-weight: 600;
+}
+
+#roleControls[hidden] {
+  display: none;
+}
 
 .theme-toggle {
   width: 32px;

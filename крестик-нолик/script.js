@@ -19,16 +19,26 @@ const menuNewGameBtn = document.getElementById('menuNewGame');
 const menuExitBtn = document.getElementById('menuExit');
 const overlayMenuThemeBtn = document.getElementById('menuTheme');
 const menuViewThemeBtn = document.getElementById('menuViewTheme');
+const menuPlayCpuBtn = document.getElementById('menuPlayCpu');
 const menuContinueBtn = document.getElementById('menuContinue');
 const menuResetBtn = document.getElementById('menuReset');
 const byeView = document.getElementById('byeView');
 const byeBackBtn = document.getElementById('byeBack');
 const byeCloseBtn = document.getElementById('byeClose');
+const modeSelect = document.getElementById('modeSelect');
+const roleControls = document.getElementById('roleControls');
+const roleToggleBtn = document.getElementById('roleToggle');
+
+const MODE_KEY = 'ttt-mode';
+const ROLE_KEY = 'ttt-role';
 
 let board = Array(9).fill(null);
 let current = 'X';
 let gameOver = false;
 let score = { X: 0, O: 0, D: 0 };
+let mode = (localStorage.getItem(MODE_KEY) === 'cpu') ? 'cpu' : 'pvp';
+let humanPlayer = (localStorage.getItem(ROLE_KEY) === 'O') ? 'O' : 'X';
+let computerMoveTimer = null;
 
 const wins = [
   [0, 1, 2],
@@ -41,9 +51,40 @@ const wins = [
   [2, 4, 6],
 ];
 
+function getComputerPlayer() {
+  return humanPlayer === 'X' ? 'O' : 'X';
+}
+
+function getTurnLabel(symbol) {
+  if (mode !== 'cpu') return symbol;
+  return symbol === humanPlayer ? `${symbol} — Вы` : `${symbol} — Компьютер`;
+}
+
+function updateRoleButton() {
+  if (!roleToggleBtn) return;
+  roleToggleBtn.textContent = humanPlayer;
+  roleToggleBtn.title = `Вы играете за ${humanPlayer}`;
+}
+
+function syncModeControls() {
+  if (modeSelect) {
+    modeSelect.value = mode;
+  }
+  if (roleControls) {
+    if (mode === 'cpu') {
+      roleControls.removeAttribute('hidden');
+    } else {
+      roleControls.setAttribute('hidden', '');
+    }
+  }
+  updateRoleButton();
+}
+syncModeControls();
+
 function setStatus(text) {
   statusEl.textContent = text;
 }
+setStatus(`Ход: ${getTurnLabel(current)}`);
 
 function render() {
   board.forEach((val, i) => {
@@ -77,34 +118,121 @@ function clearHighlights() {
 
 function handleClick(e) {
   if (gameOver) return;
+  if (mode === 'cpu' && current !== humanPlayer) return;
   const idx = Number(e.currentTarget.dataset.index);
-  if (board[idx]) return; // cell already taken
+  if (board[idx]) return;
+  const ended = applyMove(idx);
+  if (!ended && mode === 'cpu') {
+    queueComputerMove();
+  }
+}
+
+function applyMove(idx) {
   board[idx] = current;
   render();
-
   const result = checkWinner();
   if (result) {
-    gameOver = true;
-    if (result.player) {
-      setStatus(`Победа: ${result.player}!`);
-      if (result.player === 'X') {
-        score.X++;
-      } else {
-        score.O++;
-      }
+    concludeGame(result);
+    return true;
+  }
+  current = current === 'X' ? 'O' : 'X';
+  setStatus(`Ход: ${getTurnLabel(current)}`);
+  return false;
+}
+
+function concludeGame(result) {
+  gameOver = true;
+  if (result.player) {
+    if (result.line) {
       highlight(result.line);
-      showWinner(result.player);
-    } else {
-      setStatus('Ничья!');
-      score.D++;
-      showWinner('Ничья');
     }
-    render();
-    return;
+    if (result.player === 'X') {
+      score.X++;
+    } else if (result.player === 'O') {
+      score.O++;
+    }
+    const isHumanWinner = mode === 'cpu' && result.player === humanPlayer;
+    const statusText = mode === 'cpu'
+      ? (isHumanWinner ? 'Вы победили!' : 'Компьютер победил!')
+      : `Победа: ${result.player}!`;
+    setStatus(statusText);
+    const overlayText = mode === 'cpu'
+      ? `${result.player} — ${isHumanWinner ? 'Вы' : 'Компьютер'}`
+      : result.player;
+    showWinner(overlayText);
+  } else {
+    setStatus('Ничья!');
+    score.D++;
+    showWinner('Ничья');
+  }
+  render();
+}
+
+function queueComputerMove() {
+  if (mode !== 'cpu' || gameOver || current !== getComputerPlayer()) return;
+  if (computerMoveTimer) {
+    clearTimeout(computerMoveTimer);
+  }
+  computerMoveTimer = setTimeout(() => {
+    computerMoveTimer = null;
+    makeComputerMove();
+  }, 450);
+}
+
+function makeComputerMove() {
+  if (mode !== 'cpu' || gameOver || current !== getComputerPlayer()) return;
+  const move = getBestComputerMove();
+  if (move === null || board[move]) return;
+  applyMove(move);
+}
+
+function getBestComputerMove() {
+  const available = board
+    .map((value, idx) => (value ? null : idx))
+    .filter((value) => value !== null);
+  if (!available.length) return null;
+  const { move } = minimax(board.slice(), getComputerPlayer(), 0);
+  return typeof move === 'number' ? move : available[0];
+}
+
+function minimax(state, player, depth) {
+  const evaluation = evaluateState(state);
+  const computerSymbol = getComputerPlayer();
+  if (evaluation === computerSymbol) return { score: 10 - depth };
+  if (evaluation === humanPlayer) return { score: depth - 10 };
+  if (evaluation === 'draw') return { score: 0 };
+
+  const maximizing = player === computerSymbol;
+  let bestScore = maximizing ? -Infinity : Infinity;
+  let bestMove = null;
+
+  for (let i = 0; i < state.length; i++) {
+    if (state[i]) continue;
+    state[i] = player;
+    const { score } = minimax(state, player === 'X' ? 'O' : 'X', depth + 1);
+    state[i] = null;
+    if (maximizing) {
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = i;
+      }
+    } else if (score < bestScore) {
+      bestScore = score;
+      bestMove = i;
+    }
   }
 
-  current = current === 'X' ? 'O' : 'X';
-  setStatus(`Ход: ${current}`);
+  return { score: bestScore, move: bestMove };
+}
+
+function evaluateState(state) {
+  for (const [a, b, c] of wins) {
+    if (state[a] && state[a] === state[b] && state[a] === state[c]) {
+      return state[a];
+    }
+  }
+  if (state.every(Boolean)) return 'draw';
+  return null;
 }
 
 function resetGame() {
@@ -115,6 +243,24 @@ function resetGame() {
 
 cells.forEach(cell => cell.addEventListener('click', handleClick));
 resetBtn.addEventListener('click', resetGame);
+modeSelect?.addEventListener('change', (event) => {
+  const target = event.target;
+  const selected = (target && target.value === 'cpu') ? 'cpu' : 'pvp';
+  if (mode === selected) return;
+  mode = selected;
+  localStorage.setItem(MODE_KEY, mode);
+  syncModeControls();
+  newRound();
+});
+
+roleToggleBtn?.addEventListener('click', () => {
+  humanPlayer = humanPlayer === 'X' ? 'O' : 'X';
+  localStorage.setItem(ROLE_KEY, humanPlayer);
+  updateRoleButton();
+  if (mode === 'cpu') {
+    newRound();
+  }
+});
 
 // Тема (dark/light)
 const THEME_KEY = 'ttt-theme';
@@ -164,7 +310,7 @@ function initNewRoundIfNeeded() {
 
 initNewRoundIfNeeded();
 
-render();
+newRound();
 function showWinner(letter) {
   if (!winnerOverlay) return;
   winnerLetterEl.textContent = letter;
@@ -187,13 +333,20 @@ overlayContinueBtn?.addEventListener('click', () => {
   newRound();
 });
 function newRound() {
+  if (computerMoveTimer) {
+    clearTimeout(computerMoveTimer);
+    computerMoveTimer = null;
+  }
   board = Array(9).fill(null);
   current = 'X';
   gameOver = false;
   clearHighlights();
-  setStatus('Ход: X');
+  setStatus(`Ход: ${getTurnLabel(current)}`);
   render();
   hideWinner();
+  if (mode === 'cpu' && current !== humanPlayer) {
+    queueComputerMove();
+  }
 }
 
 // Меню в оверлее
@@ -228,6 +381,16 @@ menuBackBtn?.addEventListener('click', () => {
 
 menuNewGameBtn?.addEventListener('click', () => {
   resetGame();
+  hideMenuView();
+});
+
+menuPlayCpuBtn?.addEventListener('click', () => {
+  if (mode !== 'cpu') {
+    mode = 'cpu';
+    localStorage.setItem(MODE_KEY, mode);
+    syncModeControls();
+  }
+  newRound();
   hideMenuView();
 });
 

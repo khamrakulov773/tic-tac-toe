@@ -37,6 +37,17 @@
         </section>
 
         <section class="controls">
+          <div class="control-group">
+            <label for="modeSelect">Режим</label>
+            <select id="modeSelect" aria-label="Выбор режима игры">
+              <option value="pvp">2 игрока</option>
+              <option value="cpu">С компьютером</option>
+            </select>
+          </div>
+          <div class="control-group" id="roleControls" hidden>
+            <label for="roleToggle">Вы играете за</label>
+            <button type="button" id="roleToggle" class="btn compact" aria-label="Изменить вашу роль">X</button>
+          </div>
           <button id="reset">Сбросить игру</button>
         </section>
 
@@ -147,6 +158,14 @@
               </svg>
             </span>
             <span class="btn-text">Новая игра</span>
+          </button>
+          <button id="menuPlayCpu" class="btn column" aria-label="Играть с компьютером">
+            <span class="btn-icon" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-5l2 3v1H7v-1l2-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
+              </svg>
+            </span>
+            <span class="btn-text">Играть с компьютером</span>
           </button>
           <button id="menuViewTheme" class="btn column" aria-label="Тема">
             <span class="btn-icon" aria-hidden="true">
